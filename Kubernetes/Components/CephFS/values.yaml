@@ -1,0 +1,51 @@
+# CephFS StorageClass Configuration
+storageClass:
+  enabled: true
+  name: cephfs-rwx
+  provisioner: rook-ceph.cephfs.csi.ceph.com
+  clusterID: rook-ceph
+  fsName: cephfs
+  mount: fuse
+  provisionerSecretName: rook-csi-cephfs-provisioner
+  provisionerSecretNamespace: rook-ceph
+  nodeStageSecretName: rook-csi-cephfs-node
+  nodeStageSecretNamespace: rook-ceph
+  reclaimPolicy: Delete
+  allowVolumeExpansion: true
+  volumeBindingMode: Immediate
+
+# PersistentVolumeClaim Configuration
+pvc:
+  enabled: true
+  name: rwx-pvc
+  accessModes:
+    - ReadWriteMany
+  storage: 5Gi
+  storageClassName: cephfs-rwx
+
+# Deployment Configuration
+deployment:
+  enabled: true
+  name: fio-test
+  replicas: 3
+  image:
+    repository: ljishen/fio
+    tag: latest
+    pullPolicy: IfNotPresent
+  command:
+    - sleep
+    - "3600"
+  volumeMount:
+    name: shared-vol
+    mountPath: /data
+  labels:
+    app: fio
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+

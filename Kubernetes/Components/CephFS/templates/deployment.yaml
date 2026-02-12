@@ -1,0 +1,35 @@
+{{- if .Values.deployment.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.deployment.name }}
+spec:
+  replicas: {{ .Values.deployment.replicas }}
+  selector:
+    matchLabels:
+      {{- toYaml .Values.deployment.labels | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- toYaml .Values.deployment.labels | nindent 8 }}
+    spec:
+      containers:
+      - name: {{ .Values.deployment.name }}
+        image: {{ .Values.deployment.image.repository }}:{{ .Values.deployment.image.tag }}
+        imagePullPolicy: {{ .Values.deployment.image.pullPolicy }}
+        {{- if .Values.deployment.command }}
+        command:
+        {{- range .Values.deployment.command }}
+          - {{ . | quote }}
+        {{- end }}
+        {{- end }}
+        volumeMounts:
+        - name: {{ .Values.deployment.volumeMount.name }}
+          mountPath: {{ .Values.deployment.volumeMount.mountPath }}
+        resources:
+          {{- toYaml .Values.deployment.resources | nindent 10 }}
+      volumes:
+      - name: {{ .Values.deployment.volumeMount.name }}
+        persistentVolumeClaim:
+          claimName: {{ .Values.pvc.name }}
+{{- end }}
