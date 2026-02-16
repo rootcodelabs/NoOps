@@ -1,0 +1,12 @@
+apiVersion: v2
+name: cephfs-helm-chart
+description: A Helm chart for deploying applications with CephFS RWX storage
+type: application
+version: 1.0.0
+appVersion: "1.0"
+keywords:
+  - cephfs
+  - storage
+  - rook
+  - rwx
+
